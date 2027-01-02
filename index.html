@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b18">
+  <title>苔原俱乐部 · 贪吃蛇</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Press+Start+2P&display=swap');
+    :root{--ink:#101b18;--panel:#182622;--panel2:#20332d;--line:#35483f;--paper:#ecf2de;--muted:#9baa91;--lime:#c7f36b;--lime2:#a8d94d;--coral:#ff8067;--mono:'DM Mono',monospace;--sans:'Manrope','Microsoft YaHei',sans-serif}
+    *{box-sizing:border-box} body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#7f967b 0.55px,transparent .55px);background-size:9px 9px;mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 70%,#000)}
+    button{font:inherit;color:inherit} .shell{max-width:1180px;margin:auto;padding:25px 42px 34px;position:relative}
+    header{height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.04em;font-size:16px}.brand-mark{width:30px;height:30px;border:1px solid #5a7655;border-radius:50%;display:grid;place-items:center;color:var(--lime);font-family:var(--mono);font-size:14px}.brand small{color:var(--muted);font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.08em;margin-left:3px}.top-right{display:flex;align-items:center;gap:20px;color:var(--muted);font:11px var(--mono);letter-spacing:.08em}.live-dot{display:inline-block;width:7px;height:7px;background:var(--lime);border-radius:50%;margin-right:8px;box-shadow:0 0 10px #c7f36b88}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:32px;align-items:start}.eyebrow{font:11px var(--mono);letter-spacing:.16em;color:var(--lime);text-transform:uppercase;margin:0 0 11px}.title{font-size:clamp(42px,6vw,66px);line-height:.98;letter-spacing:-.075em;margin:0;font-weight:800}.title em{font-style:normal;color:var(--lime)}.intro{font-size:13px;color:var(--muted);margin:14px 0 22px;line-height:1.65}.game-card{border:1px solid var(--line);background:#131f1b;border-radius:13px;padding:13px;box-shadow:0 24px 60px #0003;position:relative}.board-head{height:36px;display:flex;align-items:flex-start;justify-content:space-between;padding:1px 4px 0;color:var(--muted);font:10px var(--mono);letter-spacing:.1em}.board-head strong{color:var(--paper);font-weight:400}.board-head span:last-child{color:#708273}
+    .board-wrap{position:relative;overflow:hidden;border-radius:7px;background:#182820;border:1px solid #2d4236;line-height:0}.board-wrap:after{position:absolute;inset:0;content:"";pointer-events:none;box-shadow:inset 0 0 38px #09140b66}canvas{display:block;width:100%;height:auto;aspect-ratio:6/5;touch-action:none}.veil{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:#0e1a16a6;backdrop-filter:blur(2px);line-height:normal;text-align:center}.veil.hidden{display:none}.veil-box{padding:22px}.veil-kicker{font:10px var(--mono);letter-spacing:.16em;color:var(--lime);text-transform:uppercase;margin-bottom:10px}.veil-title{font-size:28px;letter-spacing:-.06em;font-weight:800;margin:0 0 8px}.veil-copy{font-size:12px;color:#b4c1ac;margin:0 0 17px}.primary{border:0;border-radius:6px;background:var(--lime);color:#172016;padding:11px 19px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .16s,background .16s}.primary:hover{background:#d9ff89;transform:translateY(-1px)}.primary:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+    .underbar{display:flex;align-items:center;justify-content:space-between;padding:13px 4px 1px;color:var(--muted);font:10px var(--mono);letter-spacing:.04em}.underbar b{color:var(--paper);font-weight:400}.underbar .keys{display:flex;gap:4px;align-items:center}kbd{font:10px var(--mono);color:#cad6bf;background:#26372e;border:1px solid #405448;border-radius:3px;padding:3px 5px;min-width:20px;text-align:center}
+    .side{padding-top:3px}.panel{border:1px solid var(--line);background:#16231f;border-radius:10px;padding:17px;margin-bottom:12px}.panel-label{font:10px var(--mono);color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin:0 0 13px}.score-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#202f29;border-radius:7px;padding:11px 12px}.metric-label{display:block;color:#95a58d;font:9px var(--mono);letter-spacing:.1em;margin-bottom:7px}.metric-value{font:23px var(--mono);letter-spacing:-.06em;color:var(--paper)}.metric:first-child .metric-value{color:var(--lime)}.divider{height:1px;background:#31433a;margin:14px 0}.select-wrap{position:relative}.select-wrap:after{content:'⌄';position:absolute;right:11px;top:7px;color:var(--lime);pointer-events:none}.select-wrap select{appearance:none;width:100%;background:#202f29;border:1px solid #3a4d40;border-radius:6px;color:var(--paper);padding:9px 11px;font:11px var(--sans);cursor:pointer}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secondary{background:#202f29;border:1px solid #3a4d40;border-radius:6px;padding:9px 7px;font-size:11px;cursor:pointer;transition:border-color .16s,background .16s}.secondary:hover{background:#293b32;border-color:#6f8c61}.secondary .icon{color:var(--lime);margin-right:6px}.wide{grid-column:1/-1}.legend{display:grid;gap:11px}.legend-row{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c5d0bd}.legend-row span:last-child{color:#839481;font:10px var(--mono)}.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}.green{background:var(--lime)}.red{background:var(--coral)}.footer-note{color:#768878;font:9px var(--mono);line-height:1.7;padding:3px 4px}.mobile-controls{display:none}
+    /* 8-bit cabinet treatment */
+    body{background-color:#101526;background-image:linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);background-size:16px 16px}
+    body:before{opacity:.1;mask-image:none}
+    .brand-mark,.game-card,.panel,.metric,.board-wrap,.primary,.secondary,.select-wrap select,.dpad,kbd{border-radius:0}
+    .brand-mark{border:2px solid #73815b;box-shadow:3px 3px 0 #080d17;font-family:'Press Start 2P',var(--mono);font-size:10px}
+    .title{letter-spacing:-.07em;text-shadow:4px 4px 0 #080d17}
+    .game-card{background:#151d2d;border:2px solid #66714c;box-shadow:6px 6px 0 #080d17}
+    .panel{background:#151d2d;border:2px solid #46516b;box-shadow:4px 4px 0 #080d17}
+    .metric{background:#202a40;border:1px solid #46516b}
+    .board-wrap{border:2px solid #758353;background:#17233b}
+    .board-wrap:after{box-shadow:inset 0 0 0 3px #0b122266}
+    .primary{box-shadow:4px 4px 0 #5d8333;font-family:var(--mono);font-weight:500}
+    .primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #5d8333}
+    .secondary,.select-wrap select,.dpad{background:#222d45;border-color:#4f5c7c}
+    .secondary:hover{background:#2d3b59;border-color:#c7f36b}
+    .metric-value,.panel-label,.eyebrow,.board-head,.underbar,.top-right,.brand small{font-family:'Press Start 2P',var(--mono);letter-spacing:0}
+    .metric-label{font-family:var(--mono)}
+    .panel-label{font-size:8px;line-height:1.6}
+    .board-head{font-size:8px}
+    .underbar{font-size:8px}
+    .food-swatch{display:inline-grid;width:12px;height:12px;margin-right:8px;vertical-align:-2px;box-shadow:2px 2px 0 #080d17}
+    .apple{background:#ff5c6a}.mushroom{background:#ffd166}.peach{background:#ff955e}.star{background:#c9f36b}
+    .food-list{display:grid;gap:10px}.food-list .legend-row{font-size:10px}.food-list .legend-row span:last-child{font:9px var(--mono);color:#a4b197}
+    @media(max-width:850px){.shell{padding:20px 24px 30px}.layout{grid-template-columns:minmax(0,1fr) 250px;gap:20px}.title{font-size:53px}}
+    @media(max-width:650px){.shell{padding:16px 15px 28px}.layout{display:flex;flex-direction:column;gap:15px}.main,.side{width:100%}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel{margin:0;padding:14px}.side .panel:nth-child(3){grid-column:1/-1}.title{font-size:48px}.intro{margin:11px 0 16px}.game-card{padding:9px}.board-head{height:30px}.mobile-controls{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);justify-content:center;gap:5px;margin:13px auto 2px}.dpad{border:1px solid #3d5546;border-radius:6px;background:#20332b;color:var(--lime);font-size:16px;cursor:pointer;touch-action:manipulation}.dpad:active{background:#344c3b}.dpad.up{grid-column:2}.dpad.left{grid-column:1;grid-row:2}.dpad.down{grid-column:2;grid-row:2}.dpad.right{grid-column:3;grid-row:2}.underbar{font-size:9px}.underbar .keys{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="brand"><span class="brand-mark">↝</span>苔原俱乐部 <small>/ ARCADE 001</small></div><div class="top-right"><span><i class="live-dot"></i>离线可玩</span><span>经典模式</span></div></header>
+    <div class="layout">
+      <main class="main">
+        <p class="eyebrow">8-BIT ARCADE · LEVEL 001</p>
+        <h1 class="title">像素蛇，<em>开吃！</em></h1>
+        <p class="intro">吃得越多，身体越长。小心墙壁，别咬到自己。</p>
+        <section class="game-card" aria-label="贪吃蛇游戏区域">
+          <div class="board-head"><span>FIELD <strong>24 × 20</strong></span><span id="gameState">READY WHEN YOU ARE</span></div>
+          <div class="board-wrap"><canvas id="board" width="720" height="600" aria-label="贪吃蛇游戏棋盘"></canvas>
+            <div class="veil" id="veil"><div class="veil-box"><div class="veil-kicker" id="veilKicker">准备好了吗</div><h2 class="veil-title" id="veilTitle">从一颗果子开始</h2><p class="veil-copy" id="veilCopy">方向键或 WASD 控制移动</p><button class="primary" id="veilButton">开始游戏 <span>↗</span></button></div></div>
+          </div>
+          <div class="underbar"><span>移动 <b>方向键</b> 或 <b>W A S D</b></span><span class="keys"><kbd>SPACE</kbd> 暂停 &nbsp; <kbd>R</kbd> 重开</span><span>最高分 <b id="bestInline">000</b></span></div>
+          <div class="mobile-controls" aria-label="方向控制"><button class="dpad up" data-dir="up" aria-label="向上">↑</button><button class="dpad left" data-dir="left" aria-label="向左">←</button><button class="dpad down" data-dir="down" aria-label="向下">↓</button><button class="dpad right" data-dir="right" aria-label="向右">→</button></div>
+        </section>
+      </main>
+      <aside class="side" aria-label="游戏设置和信息">
+        <section class="panel"><p class="panel-label">本局记录</p><div class="score-row"><div class="metric"><span class="metric-label">分数</span><span class="metric-value" id="score">000</span></div><div class="metric"><span class="metric-label">个人最佳</span><span class="metric-value" id="best">000</span></div></div><div class="divider"></div><p class="panel-label">游戏速度</p><div class="select-wrap"><select id="speed" aria-label="选择游戏速度"><option value="155">悠闲 · 新手友好</option><option value="115" selected>标准 · 刚刚好</option><option value="78">迅捷 · 手快挑战</option></select></div></section>
+        <section class="panel"><p class="panel-label">游戏控制</p><div class="actions"><button class="secondary" id="pauseBtn"><span class="icon">Ⅱ</span><span id="pauseText">暂停</span></button><button class="secondary" id="restartBtn"><span class="icon">↻</span>重新开始</button><button class="secondary wide" id="soundBtn"><span class="icon">●</span><span id="soundText">游戏音效：关闭</span></button><button class="secondary wide" id="musicBtn" aria-pressed="true"><span class="icon">♫</span><span id="musicText">轻音乐：开启</span></button></div></section>
+        <section class="panel"><p class="panel-label">食物图鉴 · 随机掉落</p><div class="food-list"><div class="legend-row"><span><i class="food-swatch apple"></i>苹果</span><span>+1 格 · 55%</span></div><div class="legend-row"><span><i class="food-swatch mushroom"></i>蘑菇</span><span>+2 格 · 27%</span></div><div class="legend-row"><span><i class="food-swatch peach"></i>桃子</span><span>+3 格 · 14%</span></div><div class="legend-row"><span><i class="food-swatch star"></i>星星果</span><span>+4 格 · 4%</span></div></div><div class="divider"></div><div class="legend-row"><span><i class="swatch red"></i>撞墙 / 撞自己</span><span>游戏结束</span></div></section>
+        <p class="footer-note">小提示：轻音乐在游玩时播放，暂停会自动停下。最高分保存在当前浏览器。</p>
+      </aside>
+    </div>
+  </div>
+  <script>
+    (()=>{
+      const canvas=document.querySelector('#board'),ctx=canvas.getContext('2d'),cols=24,rows=20,cell=30;
+      ctx.imageSmoothingEnabled=false;
+      const $=s=>document.querySelector(s);const veil=$('#veil');
+      const foods=[
+        {name:'苹果',growth:1,weight:55,score:10,colors:{R:'#ff5c6a',D:'#b72c52',G:'#a9e85e',L:'#ffb1a5'},sprite:['....GG....','...GRG....','..RRRRR...','.RRRRRRR..','.RRLRRRRR.','.RRRRRRRR.','.RRRRRRRR.','..RRRRRR..','...DDDD...','....DD....']},
+        {name:'蘑菇',growth:2,weight:27,score:20,colors:{R:'#ffd166',D:'#b87935',G:'#efe7d0',L:'#fff0a8'},sprite:['...RRRR...','..RRRRRR..','.RRLRRRRR.','RRRRRRRRRR','RRRRRRRRRR','..DDDDDD..','..DGGDGD..','..DDDDDD..','...DDDD...','....DD....']},
+        {name:'桃子',growth:3,weight:14,score:30,colors:{R:'#ff955e',D:'#cb4b60',G:'#a9e85e',L:'#ffd27d'},sprite:['....GG....','...GRG....','..RRRR....','.RRRRRRR..','.RRLRRRRR.','RRRRRRRRR.','RRRRRRRRR.','.RRRRRRR..','..RRRRR...','...DDD....']},
+        {name:'星星果',growth:4,weight:4,score:40,colors:{R:'#c9f36b',D:'#639747',G:'#fff2a3',L:'#edffd0'},sprite:['....RR....','....RR....','..RRRRRR..','...RRRR...','RRRRLRRRRR','..RRRRRR..','.RR.RR.RR.','RR..RR..RR','....DD....','...DDDD...']}
+      ];
+      let snake=[],food={x:16,y:10,type:foods[0]},dir={x:1,y:0},nextDir={x:1,y:0},score=0,best=Number(localStorage.getItem('moss-snake-best')||0),state='ready',timer=null,sound=false,musicEnabled=true,audioCtx=null,musicTimer=null,musicStep=0,pendingGrowth=0;
+      const pad=n=>String(n).padStart(3,'0');$('#best').textContent=pad(best);$('#bestInline').textContent=pad(best);
+      function setScore(){ $('#score').textContent=pad(score);$('#best').textContent=pad(best);$('#bestInline').textContent=pad(best); }
+      function newGame(start=true){clearInterval(timer);snake=[{x:7,y:10},{x:6,y:10},{x:5,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};pendingGrowth=0;score=0;state=start?'running':'ready';placeFood();setScore();draw();if(start){hideVeil();run()}else{showVeil('准备好了吗','从一颗果子开始','方向键或 WASD 控制移动','开始游戏','ready');$('#gameState').textContent='READY WHEN YOU ARE'}}
+      function placeFood(){let p;do{p={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));const roll=Math.random()*100;let total=0,type=foods[0];for(const option of foods){total+=option.weight;if(roll<total){type=option;break}}food={...p,type}}
+      function draw(){ctx.fillStyle='#182820';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#24372b';ctx.lineWidth=1;for(let x=0;x<=cols;x++){ctx.beginPath();ctx.moveTo(x*cell+.5,0);ctx.lineTo(x*cell+.5,canvas.height);ctx.stroke()}for(let y=0;y<=rows;y++){ctx.beginPath();ctx.moveTo(0,y*cell+.5);ctx.lineTo(canvas.width,y*cell+.5);ctx.stroke()}
+        drawFood(food.x*cell,food.y*cell,food.type);
+        snake.forEach((s,i)=>{const inset=i===0?2:3;ctx.fillStyle=i===0?'#ddff87':(i%3===0?'#b3e85b':'#9cda54');ctx.fillRect(s.x*cell+inset,s.y*cell+inset,cell-inset*2,cell-inset*2);if(i===0){ctx.fillStyle='#17233b';const eyes=dir.x===1?[[21,10],[21,20]]:dir.x===-1?[[9,10],[9,20]]:dir.y===1?[[10,21],[20,21]]:[[10,9],[20,9]];eyes.forEach(([ex,ey])=>ctx.fillRect(s.x*cell+ex,s.y*cell+ey,3,3))}})
+      }
+      function drawFood(x,y,type){const pixel=2,offset=(cell-type.sprite[0].length*pixel)/2;type.sprite.forEach((row,ry)=>[...row].forEach((mark,rx)=>{if(mark!=='.'){ctx.fillStyle=type.colors[mark];ctx.fillRect(x+offset+rx*pixel,y+offset+ry*pixel,pixel,pixel)}}))}
+      function run(){clearInterval(timer);timer=setInterval(tick,Number($('#speed').value));$('#gameState').textContent='IN MOTION';syncMusic();}
+      function tick(){if(state!=='running')return;dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y},ate=head.x===food.x&&head.y===food.y,willGrow=ate||pendingGrowth>0,body=willGrow?snake:snake.slice(0,-1);if(head.x<0||head.x>=cols||head.y<0||head.y>=rows||body.some(s=>s.x===head.x&&s.y===head.y)){gameOver();return}snake.unshift(head);if(ate){pendingGrowth+=food.type.growth;score+=food.type.score;if(score>best){best=score;localStorage.setItem('moss-snake-best',best)}setScore();beep(450+food.type.growth*90,.08);if(snake.length+pendingGrowth-1>=cols*rows){state='won';clearInterval(timer);syncMusic();showVeil('满场都是果子','你征服了整片草地','太厉害了，这一局圆满收尾。','再来一局','ended');$('#gameState').textContent='FIELD COMPLETE';return}placeFood()}if(pendingGrowth>0)pendingGrowth--;else snake.pop();draw()}
+      function gameOver(){state='over';clearInterval(timer);syncMusic();beep(160,.18);showVeil('游戏结束','再试一次？',`你拿到了 ${pad(score)} 分 · 最佳 ${pad(best)} 分`,'重新开始','ended');$('#gameState').textContent='GAME OVER'}
+      function showVeil(k,t,c,b,mode){$('#veilKicker').textContent=k;$('#veilTitle').textContent=t;$('#veilCopy').textContent=c;$('#veilButton').textContent=b+'  ↗';veil.classList.remove('hidden');$('#veilButton').onclick=()=>mode==='ready'?begin():newGame(true)}function hideVeil(){veil.classList.add('hidden')}
+      function begin(){if(state==='ready'){state='running';hideVeil();run()}else if(state==='paused'){state='running';hideVeil();run()}}
+      function pause(){if(state==='running'){state='paused';clearInterval(timer);syncMusic();showVeil('歇一口气','已暂停','按空格或点击继续','继续游戏','paused');$('#gameState').textContent='PAUSED'}else if(state==='paused')begin()}
+      function setDirection(d){if(state==='ready')begin();if(state!=='running')return;const m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[d];if(m&&!(m.x===-dir.x&&m.y===-dir.y))nextDir=m}
+      document.addEventListener('keydown',e=>{const key=e.key.toLowerCase(),map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[key]){e.preventDefault();setDirection(map[key])}else if(key===' '){e.preventDefault();if(state==='running'||state==='paused')pause();else if(state==='ready')begin()}else if(key==='r')newGame(true);else if(key==='enter'&&(state==='over'||state==='won'))newGame(true)});
+      document.querySelectorAll('.dpad').forEach(b=>b.addEventListener('click',()=>setDirection(b.dataset.dir)));$('#veilButton').onclick=begin;$('#pauseBtn').onclick=pause;$('#restartBtn').onclick=()=>newGame(true);$('#speed').onchange=()=>{if(state==='running')run()};
+      $('#soundBtn').onclick=()=>{sound=!sound;$('#soundText').textContent='游戏音效：'+(sound?'开启':'关闭');if(sound)beep(480,.07)};
+      $('#musicBtn').onclick=()=>{musicEnabled=!musicEnabled;$('#musicText').textContent='轻音乐：'+(musicEnabled?'开启':'关闭');$('#musicBtn').setAttribute('aria-pressed',String(musicEnabled));syncMusic()};
+      function getAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch(_){return null}}
+      function beep(freq,duration){if(!sound)return;const ac=getAudio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+duration)}
+      // Original, lightly plucked pentatonic loop synthesized in the browser.
+      const tune=[74,78,81,83,81,78,76,null,74,78,83,86,83,81,78,null],bass=[50,47,43,45];
+      function note(ac,midi,wave,volume,duration,when){const osc=ac.createOscillator(),gain=ac.createGain();osc.type=wave;osc.frequency.value=440*Math.pow(2,(midi-69)/12);gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.025);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);osc.connect(gain);gain.connect(ac.destination);osc.start(when);osc.stop(when+duration+.04)}
+      function musicTick(){const ac=getAudio();if(!ac)return;const when=ac.currentTime+.02,m=tune[musicStep];if(m)note(ac,m,'triangle',.035,.22,when);if(musicStep%4===0){const root=bass[(musicStep/4)%bass.length];note(ac,root,'sine',.025,.9,when);note(ac,root+7,'triangle',.012,.75,when+.015)}musicStep=(musicStep+1)%tune.length}
+      function syncMusic(){if(musicEnabled&&state==='running'){if(musicTimer===null){musicStep=0;musicTick();musicTimer=setInterval(musicTick,250)}}else if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null}}
+      let touch=null;canvas.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY}},{passive:true});canvas.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>20)setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touch=null},{passive:true});
+      newGame(false);
+    })();
+  </script>
+</body>
+</html>
+
